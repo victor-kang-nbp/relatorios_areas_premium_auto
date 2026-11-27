@@ -32,10 +32,12 @@ pure_eval==0.2.4
 pycparser==3.12
 Pygments==2.21.0
 PyJWT==2.15.1
+pyodbc==5.5.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 pyzmq==27.3.0
 requests==2.34.2
+SQLAlchemy==2.1.9
 stack-data==0.6.3
 tornado==6.6.1
 traitlets==5.16.1

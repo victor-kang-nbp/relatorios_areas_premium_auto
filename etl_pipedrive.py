@@ -17,7 +17,7 @@ server = os.getenv('server_sql')
 database = os.getenv('database_sql')
 username = os.getenv('username_sql')
 password = os.getenv('password_sql')
-driver = 'ODBC Driver 17 for SQL Server'
+driver = 'ODBC Driver 18 for SQL Server'
 
 # STRING PARA CONECTAR NO BANCO
 odbc_str = (
@@ -129,7 +129,7 @@ catering_itens_extra.loc[(catering_itens_extra['extra'].notna())
 
 # %% DROP DA COLUNA EXTRA 
 catering_final = catering_itens_extra.drop(columns='extra')
-
+catering_final
 # %% FUNÇÃO PARA REALIZAR A CONEXÃO 
 def etl_pipe():
     return catering_final
