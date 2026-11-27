@@ -37,7 +37,7 @@ def enviar():
     data = campo_data.get()
     ticket = lista.get(0)
     ID = campo_id.get()
-    caminho = lista_camarote[0]
+    caminho = lista_camarote[-1]
 
     print(nome , data , ID , caminho,ticket)
     return 
