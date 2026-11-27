@@ -1,7 +1,7 @@
 # %%
 import pandas as pd 
 from pathlib import Path 
-from capacidades import capacidades , nome_evento
+from capacidades import nome_evento
 from depara import de_para_master
 
 # %%  LE O XLSX QUE TEM O MESMO NOME QUE NA TABELA RELATORIO_PREMIUM ({MODELO})

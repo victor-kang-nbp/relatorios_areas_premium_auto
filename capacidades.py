@@ -9,36 +9,38 @@ url = sharepoint_link('https://wtorre.sharepoint.com/:x:/r/sites/DadosAZP/_layou
 capacidades = sharepoint_request(url, tolken, 'Relatorio_Premium')
 
 #capacidades = pd.read_excel('Relatorio_Premium.xlsx',sheet_name='Relatorio_Premium')
-# %% DROPRA AS COLUNAS PARA SER ENVIAR AS O DF PARA EMPUTAR AS OUTRA COLUNAS  
-CAPACIDADES = capacidades.drop(columns=['Ingressos',
-                                        'PISTA  PREMIUM ',
-                                        'Cad. Inferior ',
-                                        'Pacotes',
-                                        'Tipo Pacote'])
-CAPACIDADES
+ 
 # %% DF PARA INPUTAR AS COLUNAS DOS DADOS 
 def excel_modelo():
-    return CAPACIDADES
-
-# %% EXTRAIR O NOME DO EVENTO DEM A DATA DELE NO CAMINHO 
-nome = capacidades['Evento'].unique()
-nome_str= str(nome[0]).split(' - ')
-NOME = nome_str[0]
+    # %% DROPRA AS COLUNAS PARA SER ENVIAR AS O DF PARA EMPUTAR AS OUTRA COLUNAS 
+    x = capacidades.copy()
+    x_df = x.drop(columns=['Ingressos',
+                            'PISTA  PREMIUM ',
+                            'Cad. Inferior ',
+                            'Pacotes',
+                            'Tipo Pacote'])
+    return  x_df
 
 # %% STRING COM O NOME DO EVENTO PRESTAR ATENÇÃO NO 'ESPAÇO' - 'ESPAÇO'
 def nome_evento():
+    # %% EXTRAIR O NOME DO EVENTO DEM A DATA DELE NO CAMINHO 
+    y = capacidades.copy()
+    nome = y['Evento'].unique()
+    nome_str = str(nome[0]).split(' - ')
+    NOME = nome_str[0]
     return NOME
 
-# %% EXTRAIR A DATA DO EVENTO E EVIARA ELA COMO STRING PARA PODER IMCORPORAR O SQL QUERY
-date = capacidades['Data Evento '].unique()
-data = (str(date[0])).split()
-DATA = data[0]
-
 def data_evento():
+    # %% EXTRAIR A DATA DO EVENTO E EVIARA ELA COMO STRING PARA PODER IMCORPORAR O SQL QUERY
+    z = capacidades.copy()
+    date = z['Data Evento '].unique()
+    data = (str(date[0])).split()
+    DATA = data[0]
     return DATA
 
-# %% DROPA COLUNA DESNECESSARIAS 
-COLUNAS_DESN = ['Evento',
+# %%
+def capacidades():
+    COLUNAS_DESN = ['Evento',
                 'Data Evento ',
                 'ID',
                 'Setor',
@@ -52,14 +54,11 @@ COLUNAS_DESN = ['Evento',
                 'Pacotes',
                 'Tipo Pacote',
                 'Status'
-]
-capacidades_df = capacidades.drop(columns=COLUNAS_DESN)
+    ]
+    capacidades_df = capacidades.drop(columns=COLUNAS_DESN)
+    
+    CAPACIDADE = {}
+    for index, linha in capacidades_df.iterrows():
+        CAPACIDADE[linha['Número']] = linha['Capacidade']
 
-# %%
-CAPACIDADE = {}
-for index, linha in capacidades_df.iterrows():
-    CAPACIDADE[linha['Número']] = linha['Capacidade']
-
-# %%
-def capacidades():
     return CAPACIDADE
