@@ -43,8 +43,8 @@ def consolidar(nome, caminho, data, qual_ticketeira, id):
         # %%
         df_final.loc[
                 (df_final['Ingressos'].notna())|
-                (df_final['PISTA  PREMIUM'].notna())|
-                (df_final['Cad. Inferior'].notna())|
+                (df_final['PISTA  PREMIUM '].notna())|
+                (df_final['Cad. Inferior '].notna())|
                 (df_final['Pacotes'].notna()),'Status'
                 ] = 'Aberto'
         # %% 
@@ -53,7 +53,7 @@ def consolidar(nome, caminho, data, qual_ticketeira, id):
         df_final['ID'] = id
 
         # %%
-        df_final.to_excel('teste.xlsx')
+        df_final.to_excel('Relatorio_Premium_pre.xlsx')
         # %%
         # %%
         return "sucesso"

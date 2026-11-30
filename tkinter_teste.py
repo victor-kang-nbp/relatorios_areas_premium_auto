@@ -19,7 +19,7 @@ campo_id = tk.Entry(janela, width=50)
 campo_id.pack()
 
 tk.Label(janela, text='escolha a etiqueteira :').pack()
-lista = tk.Listbox(janela, width=50, height=3)
+lista = tk.Listbox(janela, width=50, height=3,exportselection=False)
 lista.insert(tk.END, 'eventim')
 lista.insert(tk.END, 'ticketmaster')
 lista.insert(tk.END, 'outros')
@@ -33,10 +33,20 @@ def anexar():
 
 tk.Button(janela, text="Anexar arquivo", command=anexar).pack(pady=10)
 
+def finalizar():
+    campo_nome.delete(0,tk.END)
+    campo_data.delete(0,tk.END)
+    lista.delete(0,tk.END)
+    campo_id.delete(0,tk.END)
+    lista_camarote.clear()
+    janela.destroy
+
+
+
 def enviar():
     nome = campo_nome.get()
     data = campo_data.get()
-    ticket = lista.get(0)
+    ticket = lista.get(lista.curselection())
     ID = campo_id.get()
     caminho = lista_camarote[-1]
 
@@ -50,7 +60,7 @@ def enviar():
     tk.Label(info, text=f'ID do evento: {ID}').pack()
     tk.Label(info, text=f'Caminho do arquivo: {caminho}').pack()
     tk.Label(info, text=f'Ticketeira: {ticket}').pack()
-    tk.Button(info, text="OK", command=janela.destroy).pack(pady=10)
+    tk.Button(info, text="OK", command=finalizar).pack(pady=10)
 
     consolidar(nome,caminho,data,ticket,ID)
     return 

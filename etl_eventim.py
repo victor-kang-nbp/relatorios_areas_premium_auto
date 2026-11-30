@@ -33,8 +33,8 @@ def etl_event(caminho):
 
     # %% SOMA AS COLUNAS PISTA PREMIUM E CADEIRA INFERIOR E COLOCA EM OUTRA COLUNA COM O MESMO NOME DA PLAN DESTINO
     PARES_DE_COLUNAS = [
-        ['PISTA  PREMIUM','PISTA PREMIUM - INTEIRA (Ativo)','PISTA PREMIUM - MEIA (Ativo)'],
-        ['Cad. Inferior','CADEIRA INFERIOR - INTEIRA (Ativo)','CADEIRA INFERIOR - MEIA (Ativo)']
+        ['PISTA  PREMIUM ','PISTA PREMIUM - INTEIRA (Ativo)','PISTA PREMIUM - MEIA (Ativo)'],
+        ['Cad. Inferior ','CADEIRA INFERIOR - INTEIRA (Ativo)','CADEIRA INFERIOR - MEIA (Ativo)']
     ]
 
     eventim_colunas_consolidadas = eventim_df_semcancelados.copy()
@@ -67,8 +67,8 @@ def etl_event(caminho):
     for index , linhas in eventim_sem_teste.iterrows():
         camarote = linhas['Camarote']
         quantidade_ingressos = linhas['Ingressos']
-        quantidade_PISTA = linhas['PISTA  PREMIUM']
-        quantidade_Cad = linhas['Cad. Inferior']
+        quantidade_PISTA = linhas['PISTA  PREMIUM ']
+        quantidade_Cad = linhas['Cad. Inferior ']
         if ' a ' in camarote:
             linhas_velhas.append(camarote)
             numeros = camarote.split(' a ')
@@ -81,8 +81,8 @@ def etl_event(caminho):
 
                 novas_linhas.append({'Camarote':str(i),
                                     'Ingressos':alocacao_ingressos,
-                                    'PISTA  PREMIUM':alocacao_PISTA,
-                                    'Cad. Inferior':alocacao_Cad })
+                                    'PISTA  PREMIUM ':alocacao_PISTA,
+                                    'Cad. Inferior ':alocacao_Cad })
                 
                 quantidade_ingressos -= alocacao_ingressos
                 quantidade_PISTA -= alocacao_PISTA
