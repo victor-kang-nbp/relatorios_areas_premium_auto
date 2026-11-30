@@ -1,5 +1,6 @@
 # %%
 import pandas as pd 
+import re
 from pathlib import Path 
 from capacidades import capacidades , nome_evento
 from depara import de_para_eventim
@@ -64,12 +65,14 @@ def etl_event(caminho):
     # %% SEPARA OS CAMAROTES AGRUPADOS COMO 366 A 368 E DOS RESTAURANTES BRAZA E LACOPPA 
     novas_linhas = []
     linhas_velhas = []
+    padrao_e_num = re.compile(r'(?<=\d) e (?=\d)')
+    padrao_e_let = re.compile(r'[^\W\d_] e [^\W\d_]')
     for index , linhas in eventim_sem_teste.iterrows():
         camarote = linhas['Camarote']
         quantidade_ingressos = linhas['Ingressos']
         quantidade_PISTA = linhas['PISTA  PREMIUM ']
         quantidade_Cad = linhas['Cad. Inferior ']
-        if ' a ' in camarote:
+        if (' a ' in camarote) or (padrao_e_num.search(camarote)):
             linhas_velhas.append(camarote)
             numeros = camarote.split(' a ')
             for i in range(int(numeros[0]),int(numeros[1])+1):
@@ -87,7 +90,7 @@ def etl_event(caminho):
                 quantidade_ingressos -= alocacao_ingressos
                 quantidade_PISTA -= alocacao_PISTA
                 quantidade_Cad -= alocacao_Cad
-        if ' e ' in camarote:
+        if padrao_e_let.search(camarote):
             linhas_velhas.append(camarote)
             restaurantes = camarote.split(' e ')
             restaurantes = restaurantes[::-1]
