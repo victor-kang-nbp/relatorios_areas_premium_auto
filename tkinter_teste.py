@@ -39,9 +39,13 @@ def finalizar():
     lista.delete(0,tk.END)
     campo_id.delete(0,tk.END)
     lista_camarote.clear()
-    janela.destroy
 
+def fechar():
+    janela.destroy()
 
+def finalizar_fechar():
+    finalizar()
+    fechar()
 
 def enviar():
     nome = campo_nome.get()
@@ -60,7 +64,7 @@ def enviar():
     tk.Label(info, text=f'ID do evento: {ID}').pack()
     tk.Label(info, text=f'Caminho do arquivo: {caminho}').pack()
     tk.Label(info, text=f'Ticketeira: {ticket}').pack()
-    tk.Button(info, text="OK", command=finalizar).pack(pady=10)
+    tk.Button(info, text="OK", command=finalizar_fechar).pack(pady=10)
 
     consolidar(nome,caminho,data,ticket,ID)
     return 
