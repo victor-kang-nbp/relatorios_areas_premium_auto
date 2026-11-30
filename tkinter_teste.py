@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox
+from consolidar import consolidar
 
 janela = tk.Tk()
 janela.title('tkinter_teste')
@@ -9,7 +10,7 @@ tk.Label(janela, text='Digite o nome do evento como na tabela Relatorios_premium
 campo_nome = tk.Entry(janela, width=50)
 campo_nome.pack()
 
-tk.Label(janela, text='Digite a data do evento  DD/MM/AAAA:').pack()
+tk.Label(janela, text='Digite a data do evento  AAAA-MM-DD:').pack()
 campo_data = tk.Entry(janela, width=50)
 campo_data.pack()
 
@@ -39,7 +40,19 @@ def enviar():
     ID = campo_id.get()
     caminho = lista_camarote[-1]
 
-    print(nome , data , ID , caminho,ticket)
+    print(f"""Nome do arquivo: {nome}\nData do evento: {data} \nID do evento: {ID} \nCaminho do arquivo: {caminho} \nTicketeira: {ticket}""")
+
+    info = tk.Toplevel(janela)
+    info.title("Informações enviadas")
+    info.geometry("800x250")
+    tk.Label(info, text=f'Nome do arquivo: {nome}').pack()
+    tk.Label(info, text=f'Data do evento: {data}').pack()
+    tk.Label(info, text=f'ID do evento: {ID}').pack()
+    tk.Label(info, text=f'Caminho do arquivo: {caminho}').pack()
+    tk.Label(info, text=f'Ticketeira: {ticket}').pack()
+    tk.Button(info, text="OK", command=janela.destroy).pack(pady=10)
+
+    consolidar(nome,caminho,data,ticket,ID)
     return 
 
 tk.Button(janela, text='Confirmar',command=enviar).pack(pady=20)
