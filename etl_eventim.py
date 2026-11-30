@@ -4,9 +4,9 @@ import re
 from pathlib import Path 
 from capacidades import capacidades , nome_evento
 from depara import de_para_eventim
-
+#%%
 def etl_event(caminho):
-    # %%  LE O CSV QUE TEM O MESMO NOME QUE NA TABELA RELATORIO_PREMIUM ({MODELO})
+    #  LE O CSV QUE TEM O MESMO NOME QUE NA TABELA RELATORIO_PREMIUM ({MODELO})
 
     path_eventim = Path(caminho)
 
@@ -14,7 +14,7 @@ def etl_event(caminho):
                         sep=";",
                         skiprows=2)
 
-    # %% EXCLUI AS COLUNAS INUTEIS 
+    # EXCLUI AS COLUNAS INUTEIS 
     COLUNAS_DESNECESSARIAS = ['N° solicitação', 
                             'Ingresso', 
                             'Cessionário', 
@@ -29,10 +29,10 @@ def etl_event(caminho):
 
     eventim_df = eventim.drop(columns=COLUNAS_DESNECESSARIAS)
 
-    # %% EXCLUI AS LINHAS DE STATUS QUE ESTAO COMO CANCELADO 
+    # EXCLUI AS LINHAS DE STATUS QUE ESTAO COMO CANCELADO 
     eventim_df_semcancelados = eventim_df[eventim_df['Status']!='Cancelado']
 
-    # %% SOMA AS COLUNAS PISTA PREMIUM E CADEIRA INFERIOR E COLOCA EM OUTRA COLUNA COM O MESMO NOME DA PLAN DESTINO
+    # SOMA AS COLUNAS PISTA PREMIUM E CADEIRA INFERIOR E COLOCA EM OUTRA COLUNA COM O MESMO NOME DA PLAN DESTINO
     PARES_DE_COLUNAS = [
         ['PISTA  PREMIUM ','PISTA PREMIUM - INTEIRA (Ativo)','PISTA PREMIUM - MEIA (Ativo)'],
         ['Cad. Inferior ','CADEIRA INFERIOR - INTEIRA (Ativo)','CADEIRA INFERIOR - MEIA (Ativo)']
@@ -43,7 +43,7 @@ def etl_event(caminho):
     for i in PARES_DE_COLUNAS:
         eventim_colunas_consolidadas[i[0]] = eventim_colunas_consolidadas[i[1:]].sum(axis=1)
 
-    # %% EXCLUI AS COLUNAS JA SOAMDAS E RENOMEIA A DE CAMAROTES PARA INGRESSOS 
+    # EXCLUI AS COLUNAS JA SOAMDAS E RENOMEIA A DE CAMAROTES PARA INGRESSOS 
     COLUNAS_DROP = ['PISTA PREMIUM - INTEIRA (Ativo)',
                     'PISTA PREMIUM - MEIA (Ativo)',
                     'CADEIRA INFERIOR - INTEIRA (Ativo)',
@@ -55,24 +55,25 @@ def etl_event(caminho):
 
     eventim_elim_colunas = eventim_elim_colunas.drop(columns=COLUNAS_DROP)
 
-    # %% EXCLUI AS LINHAS QUE TEM CAMAROTES TESTE 
+    # EXCLUI AS LINHAS QUE TEM CAMAROTES TESTE 
     eventim_sem_teste = eventim_elim_colunas[eventim_elim_colunas['Camarote']!='camarote teste']
-
-    # %% IMPORTA OS DICIONARIOS DE CAPACIDAES E DEPARA
+    eventim_sem_teste = eventim_sem_teste[eventim_sem_teste['Camarote']!='azp teste']
+    # IMPORTA OS DICIONARIOS DE CAPACIDAES E DEPARA
     limites = capacidades()
     depara = de_para_eventim()
 
-    # %% SEPARA OS CAMAROTES AGRUPADOS COMO 366 A 368 E DOS RESTAURANTES BRAZA E LACOPPA 
+    # SEPARA OS CAMAROTES AGRUPADOS COMO 366 A 368 E DOS RESTAURANTES BRAZA E LACOPPA 
     novas_linhas = []
     linhas_velhas = []
     padrao_e_num = re.compile(r'(?<=\d) e (?=\d)')
     padrao_e_let = re.compile(r'[^\W\d_] e [^\W\d_]')
+
     for index , linhas in eventim_sem_teste.iterrows():
         camarote = linhas['Camarote']
         quantidade_ingressos = linhas['Ingressos']
         quantidade_PISTA = linhas['PISTA  PREMIUM ']
         quantidade_Cad = linhas['Cad. Inferior ']
-        if (' a ' in camarote) or (padrao_e_num.search(camarote)):
+        if (' a ' in camarote) :
             linhas_velhas.append(camarote)
             numeros = camarote.split(' a ')
             for i in range(int(numeros[0]),int(numeros[1])+1):
@@ -90,6 +91,26 @@ def etl_event(caminho):
                 quantidade_ingressos -= alocacao_ingressos
                 quantidade_PISTA -= alocacao_PISTA
                 quantidade_Cad -= alocacao_Cad
+
+        if (padrao_e_num.search(camarote)):
+            linhas_velhas.append(camarote)
+            numeros = camarote.split(' e ')
+            for i in range(int(numeros[0]),int(numeros[1])+1):
+                if quantidade_ingressos <= 0 and quantidade_Cad <= 0 and quantidade_PISTA <= 0:
+                    break
+                alocacao_ingressos = min(quantidade_ingressos,limites[i])
+                alocacao_PISTA = min(quantidade_PISTA,limites[i])
+                alocacao_Cad = min(quantidade_Cad,limites[i])
+        
+                novas_linhas.append({'Camarote':str(i),
+                                    'Ingressos':alocacao_ingressos,
+                                    'PISTA  PREMIUM ':alocacao_PISTA,
+                                    'Cad. Inferior ':alocacao_Cad })
+                        
+                quantidade_ingressos -= alocacao_ingressos
+                quantidade_PISTA -= alocacao_PISTA
+                quantidade_Cad -= alocacao_Cad
+
         if padrao_e_let.search(camarote):
             linhas_velhas.append(camarote)
             restaurantes = camarote.split(' e ')
@@ -117,18 +138,27 @@ def etl_event(caminho):
     eventim_sem_inter = pd.concat([eventim_sem_teste,novas_linhas_df],ignore_index=False)
     eventim_sem_inter = eventim_sem_inter[~eventim_sem_inter['Camarote'].isin(linhas_velhas)]
 
-    # %% PADRONIZA TUDO PARA O ESTILO DO EXCEL FINAL 
+    # PADRONIZA TUDO PARA O ESTILO DO EXCEL FINAL 
     eventim_sem_inter['Camarote'] = eventim_sem_inter['Camarote'].replace(depara)
 
-    # %% AGRUPA LINHAS QUE FALAM DO MESMO CAMAROTE 
+    # AGRUPA LINHAS QUE FALAM DO MESMO CAMAROTE 
     eventim_group_by = eventim_sem_inter.groupby('Camarote', as_index=False).sum(numeric_only=True)
 
-    # %% EXCLUIR LINHAS QUE COMEÇÃO COM AZP PORQUE ELAS SÃO ERRO DO BANCO DA EVENTIM
+    # EXCLUIR LINHAS QUE COMEÇÃO COM AZP PORQUE ELAS SÃO ERRO DO BANCO DA EVENTIM
     eventim_final = eventim_group_by[~eventim_group_by['Camarote'].str.startswith('AZP ',na=False)]
 
-    # %% RENOMEAR COLUNA CAMAROTE POR NUMERO
+    # RENOMEAR COLUNA CAMAROTE POR NUMERO
     eventim_final = eventim_final.rename(columns={'Camarote':'Número'})
 
-    # %% FUNÇÃO PARA REALIZAR A CONEXÃO 
+    # FUNÇÃO PARA REALIZAR A CONEXÃO 
 
     return eventim_final
+
+# %%
+edinho = etl_event('Evento_MARIAH_CAREY_30112026185814.csv')
+edinho.head()
+# %%
+edinho.head(60)
+# %%
+edinho.tail(60)
+# %%

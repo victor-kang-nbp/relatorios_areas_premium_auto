@@ -1,15 +1,41 @@
 def de_para_eventim():
     de_para = {
                 'Restaurante Nagairô': 'Nagairô',
+                'Restaurante Naigarô': 'Nagairô',
+                'Fanzone':'Anel |Fanzone',
                 'Lounge Braza': 'Braza',
                 'La Coppa': 'La Coppa',
-                '470-B':'470',
-                 'AZP 317': '317',
+                'Parque Mirante':'Rooftop 7º andar',
+                'LOUNGE A43': 'A43',
+                'AZP 301':'301',
+                'AZP 308': '308',
+                'AZP 309': '309',
+                'AZP 319': '319',
+                '316-A':'316',
+                '316-B':'316',
+                'AZP 317': '317',
+                'AZP 318': '318',
+                '316-B': '316',
                 'AZP 320': '320',
-                '481 B': '481',
+                'AZP 327':'327',
+                'AZP 328':'328',
                 'AZP 331': '331',
+                'AZP 351': '351',
+                '359-A': '359',
+                '359-B': '359',
+                '359 - B': '359',
                 '424 - A': '424',
-                '424 - B': '424'
+                '424 - B': '424',
+                '443-A':'443',
+                '443-B':'443',
+                '470-A':'470',
+                '470-B':'470',
+                '481 A': '481',
+                '481 B': '481',
+                
+                
+                
+                
     }
     return de_para
 
