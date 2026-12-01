@@ -145,8 +145,13 @@ def etl_event(caminho):
     eventim_group_by = eventim_sem_inter.groupby('Camarote', as_index=False).sum(numeric_only=True)
 
     # EXCLUIR LINHAS QUE COMEÇÃO COM AZP PORQUE ELAS SÃO ERRO DO BANCO DA EVENTIM
-    eventim_final = eventim_group_by[~eventim_group_by['Camarote'].str.startswith('AZP ',na=False)]
+    # eventim_final = eventim_group_by[~eventim_group_by['Camarote'].str.startswith('AZP ',na=False)]
 
+    eventim_group_by['Camarote'] = eventim_group_by['Camarote'].str.replace('AZP ','',case=False, regex=False)
+
+    
+    eventim_group_by = eventim_group_by[~eventim_group_by['Camarote'].str[0].isin(list('1256789'))]
+    eventim_final = eventim_group_by.drop(eventim_group_by[eventim_group_by['Camarote'].str.len() < 3].index)
     # RENOMEAR COLUNA CAMAROTE POR NUMERO
     eventim_final = eventim_final.rename(columns={'Camarote':'Número'})
 
@@ -155,10 +160,12 @@ def etl_event(caminho):
     return eventim_final
 
 # %%
-edinho = etl_event('Evento_MARIAH_CAREY_30112026185814.csv')
-edinho.head()
+#edinho = etl_event(r'Evento_ED_SHEERAN_30112026185520 (1).csv')
+#edinho.head()
 # %%
-edinho.head(60)
+#edinho.head(60)
 # %%
-edinho.tail(60)
+#edinho.tail(60)
+# %%
+#~edinho['Número'].str.len() < 3 
 # %%

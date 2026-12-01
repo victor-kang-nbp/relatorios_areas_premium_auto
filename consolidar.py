@@ -55,5 +55,4 @@ def consolidar(nome, caminho, data, qual_ticketeira, id):
         # %%
         df_final.to_excel('Relatorio_Premium_pre.xlsx')
         # %%
-        # %%
         return "sucesso"
