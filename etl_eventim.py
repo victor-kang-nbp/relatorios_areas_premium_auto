@@ -62,7 +62,7 @@ def etl_event(caminho):
     limites = capacidades()
     depara = de_para_eventim()
 
-    # SEPARA OS CAMAROTES AGRUPADOS COMO 366 A 368 E DOS RESTAURANTES BRAZA E LACOPPA 
+    # SEPARA OS CAMAROTES AGRUPADOS COMO 366 A 368; 314 E 315; DOS RESTAURANTES BRAZA E LACOPPA 
     novas_linhas = []
     linhas_velhas = []
     padrao_e_num = re.compile(r'(?<=\d) e (?=\d)')
@@ -144,14 +144,19 @@ def etl_event(caminho):
     # AGRUPA LINHAS QUE FALAM DO MESMO CAMAROTE 
     eventim_group_by = eventim_sem_inter.groupby('Camarote', as_index=False).sum(numeric_only=True)
 
-    # EXCLUIR LINHAS QUE COMEÇÃO COM AZP PORQUE ELAS SÃO ERRO DO BANCO DA EVENTIM
-    # eventim_final = eventim_group_by[~eventim_group_by['Camarote'].str.startswith('AZP ',na=False)]
-
+    # ###EXCLUIR LINHAS QUE COMEÇÃO COM AZP PORQUE ELAS SÃO ERRO DO BANCO DA EVENTIM
+    # ###eventim_final = eventim_group_by[~eventim_group_by['Camarote'].str.startswith('AZP ',na=False)]
+    
+    
+    # RETIRA O AZP DA FRENTE DO NUMERO 
     eventim_group_by['Camarote'] = eventim_group_by['Camarote'].str.replace('AZP ','',case=False, regex=False)
 
-    
+    # RETIRA CAMAROTES QUE COMEÇÃO COM NUMERO 1 2 5 6 7 8 9  
     eventim_group_by = eventim_group_by[~eventim_group_by['Camarote'].str[0].isin(list('1256789'))]
+
+    # ELIMINA CAMAROTES COM MENOS DE 3 ALGARISMOS 
     eventim_final = eventim_group_by.drop(eventim_group_by[eventim_group_by['Camarote'].str.len() < 3].index)
+
     # RENOMEAR COLUNA CAMAROTE POR NUMERO
     eventim_final = eventim_final.rename(columns={'Camarote':'Número'})
 
